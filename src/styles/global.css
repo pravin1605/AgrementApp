@@ -77,3 +77,6 @@ body{overscroll-behavior-y:none}
 
 /* Laptop / tablet: keep the form comfortably wide */
 @media(min-width:701px) and (max-width:850px){.footer-buttons{flex-wrap:wrap}}
+
+.field small.field-warning{color:#b4532f;font-size:10px}
+@media(max-width:700px){.local-pill{display:inline-block;font-size:8px;padding:7px 8px}}

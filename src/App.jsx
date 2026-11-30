@@ -5,6 +5,9 @@ import { generateAgreement, downloadAgreement } from "./utils/documentGenerator"
 import { numberToIndianWords } from "./utils/numberToWords";
 import { preparePhoto } from "./utils/photoUtils";
 import { numberPreviewPages, fitPreviewToWidth } from "./utils/pageNumbers";
+import { loadDraft, saveDraft, clearDraft } from "./utils/draftStorage";
+import { fieldWarning } from "./utils/validators";
+import { endDateFor } from "./utils/dateCalculator";
 
 const DOCX_MIME = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 
@@ -29,14 +32,17 @@ const sections = [
 ];
 
 function App() {
-  const [data, setData] = useState(initialData);
-  const [active, setActive] = useState("parties");
+  // Restore the saved draft (if any) so a refresh does not lose the typed details.
+  const [draft] = useState(() => loadDraft());
+  const [data, setData] = useState(() => ({ ...initialData, ...(draft?.data || {}) }));
+  const [active, setActive] = useState(() => (sections.some(x => x.id === draft?.active) ? draft.active : "parties"));
+  const [savedAt, setSavedAt] = useState(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [previewBlob, setPreviewBlob] = useState(null);
   const [previewOpen, setPreviewOpen] = useState(false);
   // Owner / tenant passport photos (used on the signature page and in the police form)
-  const [photos, setPhotos] = useState({ owner: null, tenant: null });
+  const [photos, setPhotos] = useState(() => ({ owner: draft?.photos?.owner || null, tenant: draft?.photos?.tenant || null }));
   const [installEvent, setInstallEvent] = useState(null); // "Install app" prompt (Chrome / Edge / Android)
   const previewRef = useRef(null);
   const autoPrintRef = useRef(false);
@@ -104,9 +110,19 @@ function App() {
     window.print();
   };
 
+  // Auto-save a moment after every change.
+  useEffect(() => {
+    const timer = setTimeout(() => setSavedAt(saveDraft({ data, active, photos }) ? new Date() : null), 500);
+    return () => clearTimeout(timer);
+  }, [data, active, photos]);
+
   const update = (name, value) => {
     setData(old => {
       const next = { ...old, [name]: value };
+      if (name === "startDate" || name === "duration") {
+        const end = endDateFor(name === "startDate" ? value : old.startDate, name === "duration" ? value : old.duration);
+        if (end) next.endDate = end;
+      }
       if (name === "rent") next.rentWords = numberToIndianWords(value);
       if (name === "deposit") next.depositWords = numberToIndianWords(value);
       return next;
@@ -123,7 +139,9 @@ function App() {
     } catch (error) { setMessage(error.message); }
   };
   const removePhoto = (who) => setPhotos(old => { if (old[who]?.url) URL.revokeObjectURL(old[who].url); return { ...old, [who]: null }; });
-  const resetAll = () => { setData(initialData); Object.values(photos).forEach(p => p?.url && URL.revokeObjectURL(p.url)); setPhotos({ owner: null, tenant: null }); setMessage("Form cleared."); };
+  const resetAll = () => {
+    if (!window.confirm("Clear all details, photos and the saved draft on this device?")) return;
+    clearDraft(); setData(initialData); Object.values(photos).forEach(p => p?.url && URL.revokeObjectURL(p.url)); setPhotos({ owner: null, tenant: null }); setActive("parties"); setMessage("Form cleared."); };
 
   const photoField = (who, label) => (
     <div className="photo-field" key={`photo-${who}`}>
@@ -148,6 +166,7 @@ function App() {
       options.select ? <select value={data[name] ?? ""} onChange={e => update(name, e.target.value)}>{options.select.map(x => <option key={x} value={x}>{x}</option>)}</select> :
       <input type={options.type || "text"} min={options.type === "number" ? "0" : undefined} value={data[name] ?? ""} placeholder={options.placeholder || "Enter " + label.toLowerCase()} onChange={e => update(name, e.target.value)} />}
       {options.hint && <small>{options.hint}</small>}
+      {fieldWarning(name, data[name]) && <small className="field-warning">{fieldWarning(name, data[name])}</small>}
     </label>
   );
 
@@ -192,6 +211,7 @@ function App() {
         {field("Age", "licenseeAge", {type:"number"})}
         {field("Mobile number", "licenseeMobile", {type:"tel"})}
         {field("Email address", "licenseeEmail", {type:"email"})}
+        {field("Tenant address with PIN code (printed on page 2, “residing at”)", "licenseeAddress", {textarea:true,wide:true,hint:"If left blank, the Previous residential address below is used."})}
         {field("Passport number", "passportNumber")}
         {field("PAN card number", "panNumber")}
         {field("Aadhaar number", "aadhaarNumber")}
@@ -258,14 +278,14 @@ function App() {
       <div className="sidebar-foot"><ShieldCheck size={16}/><span>Runs locally in your browser</span></div>
     </aside>
     <main className="main-area">
-      <header className="topbar"><div><div className="breadcrumb">DOCUMENTS <ChevronRight size={13}/> NEW AGREEMENT</div><h1>Leave & License Agreement</h1><p>Complete the information once to populate your agreement template.</p></div><div className="top-actions">{showInstall && <button className="reset-btn" onClick={installApp}><Smartphone size={15}/> Install app</button>}<span className="local-pill"><i/> LOCAL SESSION</span><button className="reset-btn" onClick={resetAll}><RotateCcw size={15}/> Reset</button></div></header>
+      <header className="topbar"><div><div className="breadcrumb">DOCUMENTS <ChevronRight size={13}/> NEW AGREEMENT</div><h1>Leave & License Agreement</h1><p>Complete the information once to populate your agreement template.</p></div><div className="top-actions">{showInstall && <button className="reset-btn" onClick={installApp}><Smartphone size={15}/> Install app</button>}<span className="local-pill"><i/> {savedAt ? `SAVED ${savedAt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` : "AUTO-SAVE ON"}</span><button className="reset-btn" onClick={resetAll}><RotateCcw size={15}/> Reset</button></div></header>
       <section className="summary-strip"><div className="summary-icon"><FileCheck2 size={22}/></div><div className="summary-copy"><strong>Original agreement template</strong><span>7-page document · A4 cover · Legal pages · photo signature page · receipt · Marathi police form</span></div><div className="completion"><strong>{filled}/3</strong><span>Required details</span></div></section>
       <section className="editor-card"><div className="editor-head"><div><span className="eyebrow">SECTION {String(sections.findIndex(s=>s.id===active)+1).padStart(2,"0")} / 05</span><h2>{current.label}</h2><p>{current.description}</p></div><div className="step-count">{String(sections.findIndex(s=>s.id===active)+1).padStart(2,"0")} <span>/ 05</span></div></div>
         <div className="form-body">{renderSection()}</div>
         {message && <div className="status-message" role="status">{message}</div>}
         <div className="editor-footer"><span><b>*</b> Required fields. Please review all details before generating.</span><div className="footer-buttons"><button className="secondary-btn" onClick={()=>createDocument("preview")} disabled={busy}><FileCheck2 size={16}/> Preview</button><button className="secondary-btn" onClick={()=>createDocument("pdf")} disabled={busy}><Printer size={16}/> Download PDF</button><button className="primary-btn" onClick={()=>createDocument("word")} disabled={busy}><Download size={16}/>{busy?"Generating…":"Download Word"}</button></div></div>
       </section>
-      <div className="bottom-note"><ShieldCheck size={15}/> No server or cloud database is used. The form data stays in this open browser tab and is not saved automatically.</div>
+      <div className="bottom-note"><ShieldCheck size={15}/> No server or cloud database is used. Your details and photos are saved automatically on this device only, so a refresh will not lose them. Use Reset to clear them (important on a shared phone or computer).</div>
     </main>
     {previewOpen && <div className="preview-overlay"><div className="preview-modal"><div className="preview-toolbar"><div><strong>Agreement Preview</strong><small>Check the document before printing or signing.</small></div><div>{canShareWord && <button className="secondary-btn" onClick={shareWord}><Share2 size={15}/> Share</button>}<button className="secondary-btn" onClick={printPdf}><Printer size={15}/> Download PDF</button><button className="close-btn" onClick={()=>setPreviewOpen(false)}>Close</button></div></div><div className="preview-scroll"><div ref={styleRef}/><div ref={previewRef} className="preview-document"/></div></div></div>}
   </div>;

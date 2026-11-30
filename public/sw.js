@@ -1,7 +1,7 @@
 // Service worker: lets the app open and work offline after the first visit.
 // Strategy: network first (so you always get the newest template/code when online), cache as fallback.
 // Bump CACHE_VERSION if you ever want to force every device to drop its old copy.
-const CACHE_VERSION = "leavelicense-v1";
+const CACHE_VERSION = "leavelicense-v2";
 const SHELL = [
   "./",
   "./index.html",
