@@ -5,7 +5,7 @@ import { daysLeft } from "../history/renew";
 import { toDMY } from "../utils/dateCalculator";
 import { dueNow, balance, statusText } from "../money/reminders";
 import Skyline from "./Skyline";
-import { FilePlus2, Building2, Users, IndianRupee } from "lucide-react";
+import { ReceiptText, FilePlus2, Building2, Users, IndianRupee } from "lucide-react";
 import { Reach } from "../shared/ui";
 import { exportAll, importAll } from "../db/backup";
 import { changePin } from "../shared/Lock";
@@ -35,7 +35,7 @@ export default function Home({ go }) {
 
   return <main className="page">
     <section className="hero"><div><h1>Namaste! What shall we do?</h1><p>Tap one to start.</p></div><Skyline /></section>
-    <div className="tiles">{[["agreement","Make agreement","Fill and download",FilePlus2,"coral"],["properties","My flats",`${vacant} vacant`,Building2,"teal"],
+    <div className="tiles">{[["receipt","Generate receipt","Stamp and signature",ReceiptText,"coral"],["agreement","Make agreement","Fill and download",FilePlus2,"coral"],["properties","My flats",`${vacant} vacant`,Building2,"teal"],
       ["people","People","Owners, tenants, enquiries",Users,"sun"],["money","Money","Charges and receipts",IndianRupee,"mint"]].map(([to, title, sub, Icon, tone]) =>
       <button key={to} className={`tile ${tone}`} onClick={() => go(to)}><i><Icon size={28}/></i><b>{title}</b><span>{sub}</span></button>)}</div>
     <div className="stats">{stats.map(([label, value, to]) => <button key={label} className="card stat" onClick={() => to && go(to)}><b>{value}</b><span>{label}</span></button>)}</div>

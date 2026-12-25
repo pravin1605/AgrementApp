@@ -1,0 +1,18 @@
+.rc-sign{margin:12px 0}.rc-sign canvas{width:100%;max-width:520px;aspect-ratio:700/220;border:2px dashed #6366f1;border-radius:12px;touch-action:none;background:#fff;display:block}
+.rc-scroll{overflow-x:auto;margin-top:16px}
+.rc-sheet{width:760px;margin:auto;background:#fff;color:#111;border:2px solid #000;padding:16px;font-size:13px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.rc-inner{position:relative;border:2px solid #000;padding:16px;overflow:hidden}
+.rc-mark{position:absolute;inset:0;display:grid;place-items:center;opacity:.1;pointer-events:none}.rc-mark svg{width:460px}
+.rc-sheet header{text-align:center;border-bottom:4px double #312e81;padding-bottom:10px}
+.rc-pill{background:#312e81;color:#fff;border-radius:20px;padding:4px 14px;font-size:10px;font-weight:700;letter-spacing:3px}
+.rc-brand{display:flex;justify-content:center;gap:14px;align-items:center;text-align:left;margin:10px 0}
+.rc-brand h2{margin:0;font-size:30px;color:#312e81}.rc-brand h2 b{color:#d97706}.rc-brand p{margin:4px 0;font-size:11px;letter-spacing:3px;font-weight:700}
+.rc-between{display:flex;justify-content:space-between;align-items:center}.rc-between p{text-align:right}.rc-between h3{letter-spacing:6px;color:#312e81;border-bottom:2px solid #f59e0b}
+.rc-sheet table{width:100%;border-collapse:collapse}.rc-sheet th{background:#312e81;color:#fff}.rc-sheet th,.rc-sheet td{border:1px solid #000;padding:8px;text-align:left}
+.rc-total{width:max-content;margin:10px 0 0 auto;border:2px solid #312e81;border-radius:6px;padding:8px 20px;text-align:right;font-size:11px;font-weight:700}.rc-total b{display:block;font-size:20px}
+.rc-words{border-left:4px solid #f59e0b;padding:6px 12px;margin-top:10px}
+.rc-sheet footer{display:flex;justify-content:space-between;align-items:flex-end;margin-top:40px;border-top:1px solid #ccc;padding-top:10px;font-size:10px}
+.rc-signbox{position:relative;text-align:center}.rc-line{width:210px;height:80px;border-bottom:2px solid #312e81}.rc-line img{max-width:100%;max-height:100%}
+.rc-stamp{position:absolute;right:200px;bottom:0;width:124px;transform:rotate(-9deg);opacity:.85}
+@media(max-width:800px){.rc-sheet{zoom:.46}}
+@media print{.rc-noprint{display:none!important}.page{padding:0!important;max-width:none}.rc-scroll{overflow:visible;margin:0}.rc-sheet{zoom:.95;box-shadow:none;break-inside:avoid}}

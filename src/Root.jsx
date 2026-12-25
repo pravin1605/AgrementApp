@@ -9,11 +9,12 @@ import { fullAddress } from "./shared/fields";
 import { IndianRupee, Plus } from "lucide-react";
 import Money from "./money/Money";
 import { notifyDue } from "./money/notify";
+import Receipt from "./receipt/Receipt";
 import "./shell.css";
 import "./theme.css";
 
 export default function Root() {
-  const [tab, setTab] = useState(() => { const t = localStorage.getItem("rentdesk-tab"); return ["home","properties","agreement","people","money"].includes(t) ? t : "home"; });
+  const [tab, setTab] = useState(() => { const t = localStorage.getItem("rentdesk-tab"); return ["home","properties","agreement","people","money","receipt"].includes(t) ? t : "home"; });
   const [prefill, setPrefill] = useState(null);
   const fill = (values) => { setPrefill({ ...values }); setTab("agreement"); };
 
@@ -45,6 +46,7 @@ export default function Root() {
     </nav>
     {tab === "home" && <Home go={setTab} />}
     {tab === "properties" && <Properties onAgreement={fromProperty} />}
+    {tab === "receipt" && <Receipt />}
     {tab === "people" && <People onUse={fromContact} />}
     {tab === "money" && <Money />}
     <div className="agreement-tab" hidden={tab !== "agreement"}><App prefill={prefill} /></div>
