@@ -1,7 +1,7 @@
 // Service worker: lets the app open and work offline after the first visit.
 // Strategy: network first (so you always get the newest template/code when online), cache as fallback.
 // Bump CACHE_VERSION if you ever want to force every device to drop its old copy.
-const CACHE_VERSION = "leavelicense-v2";
+const CACHE_VERSION = "leavelicense-v5";
 const SHELL = [
   "./",
   "./index.html",
@@ -44,4 +44,10 @@ self.addEventListener("fetch", (event) => {
       })
       .catch(() => caches.match(request).then((hit) => hit || (request.mode === "navigate" ? caches.match("./index.html") : Response.error())))
   );
+});
+
+// Tapping a notification opens the app.
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  event.waitUntil(self.clients.matchAll({ type: "window" }).then((open) => open[0] ? open[0].focus() : self.clients.openWindow("./")));
 });

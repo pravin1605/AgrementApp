@@ -84,7 +84,7 @@ function replaceInTextNode(node, data, counters) {
     "[MRS./MR. LICENSOR FULL NAME]": partyName(data.licensorTitle, data.licensorName),
     "[MR./MRS. LICENSEE FULL NAME]": partyName(data.licenseeTitle, data.licenseeName),
     "[LICENSOR FULL RESIDENTIAL ADDRESS WITH PIN CODE]": data.licensorAddress,
-    "[LICENSEE PERMANENT ADDRESS WITH PIN CODE]": data.licenseeAddress || data.previousAddress,
+    "[LICENSEE PERMANENT ADDRESS WITH PIN CODE]": data.previousAddress || data.licenseeAddress,
     "[CBD-Belapur, Navi Mumbai]": data.agreementPlace,
     "[FLAT NO., FLOOR, BUILDING NAME, PLOT NO., SECTOR, LOCALITY, NAVI MUMBAI - PIN CODE]": data.propertyAddress,
     "[FLAT NO., FLOOR, BUILDING NAME, COMPLETE ADDRESS]": data.propertyAddress,
@@ -97,8 +97,8 @@ function replaceInTextNode(node, data, counters) {
     "[30,000]": formatMoney(data.deposit),
     "[Thirty Thousand]": data.depositWords,
     "[10]": data.renewalIncrease,
-    "[मालकाचे संपूर्ण नाव, वय, पत्ता व मोबाईल नं.]": `${partyName(data.licensorTitle, data.licensorName)}, Age ${safe(data.licensorAge)}, ${safe(data.licensorAddress)}, Mobile: ${safe(data.licensorMobile)}`,
-    "[भाडेकरूचे संपूर्ण नाव, वय व पत्ता]": `${partyName(data.licenseeTitle, data.licenseeName)}, Age ${safe(data.licenseeAge)}, ${safe(data.licenseeAddress || data.previousAddress)}`,
+    "[मालकाचे संपूर्ण नाव, वय, पत्ता व मोबाईल नं.]": `${partyName(data.licensorTitle, data.licensorName)}, AGE ${safe(data.licensorAge)}, ${safe(data.licensorAddress)}, MOBILE: ${safe(data.licensorMobile)}`,
+    "[भाडेकरूचे संपूर्ण नाव, वय व पत्ता]": `${partyName(data.licenseeTitle, data.licenseeName)}, AGE ${safe(data.licenseeAge)}, ${safe(data.previousAddress || data.licenseeAddress)}`,
     "[मोबाईल क्रमांक]": data.licenseeMobile,
     "[EMAIL ID]": data.licenseeEmail,
     "[PASSPORT NO. / N.A.]": data.passportNumber || "N.A.",
@@ -175,10 +175,39 @@ function replaceInTextNode(node, data, counters) {
 }
 
 // photos = { owner, tenant } – each the object returned by preparePhoto() (or null / missing for no photo)
-export async function generateAgreement(data, photos = {}) {
+// Every filled-in detail goes into the document in CAPITAL letters (email stays as typed).
+const toCapitals = (data) => Object.fromEntries(Object.entries(data).map(([key, value]) =>
+  [key, typeof value === "string" && key !== "licenseeEmail" ? value.toUpperCase() : value]));
+
+// The "1. ____" / "2. ____" lines, in document order: page 5 owner, page 5 tenant, page 6 receipt.
+const WITNESS_KEYS = ["ownerWitness1", "ownerWitness2", "tenantWitness1", "tenantWitness2", "receiptWitness1", "receiptWitness2"];
+
+function fillWitnessLines(parsed, data) {
+  const lines = Array.from(parsed.getElementsByTagNameNS(W_NS, "t")).filter((node) => /^\s*[12]\.\s*_{10,}\s*$/.test(node.textContent));
+  lines.forEach((node, index) => {
+    const name = text(data[WITNESS_KEYS[index]]);
+    if (!name) return; // blank in the form: keep the empty line for handwriting
+    node.textContent = `${(index % 2) + 1}. ${name}  ____________`;
+    node.setAttribute("xml:space", "preserve");
+    const run = node.parentNode;
+    let rPr = run.getElementsByTagNameNS(W_NS, "rPr")[0];
+    if (!rPr) rPr = run.insertBefore(parsed.createElementNS(W_NS, "w:rPr"), run.firstChild);
+    if (!rPr.getElementsByTagNameNS(W_NS, "b").length) {
+      const after = Array.from(rPr.childNodes).find((child) => !["rStyle", "rFonts"].includes(child.localName));
+      rPr.insertBefore(parsed.createElementNS(W_NS, "w:b"), after || null);
+    }
+  });
+}
+
+export async function generateAgreement(formData, photos = {}) {
+  const data = toCapitals(formData);
   const response = await fetch(`${import.meta.env?.BASE_URL ?? "/"}templates/leave-license-template.docx`);
   if (!response.ok) throw new Error("Template not found in public/templates.");
-  const zip = await JSZip.loadAsync(await response.arrayBuffer());
+  const bytes = await response.arrayBuffer();
+  // A real .docx always starts with "PK". A missing file can come back as the app's HTML page instead.
+  const [first, second] = new Uint8Array(bytes);
+  if (first !== 0x50 || second !== 0x4b) throw new Error("Word template is missing or damaged. Put leave-license-template.docx inside public/templates, then restart with npm run dev.");
+  const zip = await JSZip.loadAsync(bytes);
   const documentFile = zip.file("word/document.xml");
   if (!documentFile) throw new Error("The supplied file is not a valid DOCX document.");
   const xml = await documentFile.async("string");
@@ -187,7 +216,12 @@ export async function generateAgreement(data, photos = {}) {
   const counters = { blankFour: 0, family: 0, reference: 0 };
   const nodes = parsed.getElementsByTagNameNS("http://schemas.openxmlformats.org/wordprocessingml/2006/main", "t");
   for (let i = 0; i < nodes.length; i++) replaceInTextNode(nodes[i], data, counters);
+  fillWitnessLines(parsed, data);
   await insertPhotos(zip, parsed, photos);
+  // keep leading / trailing spaces (e.g. an empty "1) " reference line) when Word opens the file
+  Array.from(parsed.getElementsByTagNameNS(W_NS, "t")).forEach((node) => {
+    if (node.textContent !== node.textContent.trim()) node.setAttribute("xml:space", "preserve");
+  });
   const serializer = new XMLSerializer();
   zip.file("word/document.xml", serializer.serializeToString(parsed));
   const blob = await zip.generateAsync({ type: "blob", mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", compression: "DEFLATE" });

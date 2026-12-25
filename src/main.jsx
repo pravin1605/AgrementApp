@@ -1,10 +1,14 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
-import App from "./App.jsx";
+import Root from "./Root.jsx";
+import Lock from "./shared/Lock.jsx";
+
+// Ask the browser not to clear saved data when space is low.
+navigator.storage?.persist?.();
 import "./styles/global.css";
 
 ReactDOM.createRoot(document.getElementById("root")).render(
-  <React.StrictMode><App /></React.StrictMode>
+  <React.StrictMode><Lock><Root /></Lock></React.StrictMode>
 );
 
 // Offline support + "Install app". Only in the built app (npm run build), not in npm run dev.

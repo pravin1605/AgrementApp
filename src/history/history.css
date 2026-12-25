@@ -1,0 +1,15 @@
+.history-overlay{position:fixed;inset:0;background:#0f172acc;z-index:30;display:flex;justify-content:center;padding:16px}
+.history-box{width:min(900px,100%);background:#f8fafc;border-radius:12px;overflow:auto;padding:20px}
+.history-box header,.history-tools,.history-box nav{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.history-box header{justify-content:space-between}
+.history-box button,.history-tools label{border:2px solid #cbd5e1;background:#fff;color:#111827;border-radius:8px;padding:9px 14px;font-weight:700;font-size:13px;cursor:pointer}
+.history-box button:disabled{opacity:.4;cursor:default}
+.history-box button.on{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+.history-box button.danger{color:#b91c1c}
+.history-tools{margin:12px 0}
+.history-tools>input{flex:1;min-width:200px;font-size:16px;padding:10px;border:2px solid #cbd5e1;border-radius:8px}
+.history-box article{background:#fff;border:1px solid #e2e8f0;border-left:6px solid #1d4ed8;border-radius:10px;padding:14px;margin-bottom:10px}
+.history-box article p{margin:6px 0;font-size:14px}
+.history-box article nav{margin-top:10px}
+.history-box em{margin-left:10px;background:#fef3c7;color:#92400e;border-radius:20px;padding:3px 10px;font-size:12px;font-style:normal;font-weight:700}
+.history-note{font-size:14px;color:#475569}

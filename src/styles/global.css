@@ -78,5 +78,66 @@ body{overscroll-behavior-y:none}
 /* Laptop / tablet: keep the form comfortably wide */
 @media(min-width:701px) and (max-width:850px){.footer-buttons{flex-wrap:wrap}}
 
-.field small.field-warning{color:#b4532f;font-size:10px}
-@media(max-width:700px){.local-pill{display:inline-block;font-size:8px;padding:7px 8px}}
+/* ---- larger, easier-to-read form text ---- */
+.field>span{font-size:13.5px}
+.field input,.field textarea,.field select{font-size:15px;min-height:46px}
+.field small,.subheading p,.photo-info small,.info-note{font-size:12px}
+.subheading h3{font-size:16px}
+.photo-info strong{font-size:14px}
+.editor-head h2{font-size:21px}
+.editor-head p{font-size:13px}
+.step{font-size:14px}
+.primary-btn,.secondary-btn{font-size:13px}
+.step-nav{display:flex;justify-content:space-between;margin-top:24px}
+.step-nav button{min-width:110px}
+.step-nav button:disabled,.copy-btn:disabled{opacity:.4;cursor:default}
+.copy-btn{margin-top:16px}
+@media(max-width:700px){.field input,.field textarea,.field select{font-size:16px}.step{font-size:9px}.footer-buttons .secondary-btn,.footer-buttons .primary-btn{font-size:11px}}
+
+/* ---- clear, professional filling screen ---- */
+:root{color:#111827;background:#eef1f5}
+.sidebar{background:#0f172a}
+.side-active{background:#fff;color:#0f172a}
+.step{color:#e2e8f0;font-weight:600}
+.step:hover,.step.selected{background:#1e293b;color:#fff}
+.step small{font-size:11px;font-weight:800;border-radius:20px;padding:2px 8px}
+.step small.todo{background:#fbbf24;color:#111827}
+.step small.done{background:#22c55e;color:#052e16}
+.editor-card{--accent:#334155;--tint:#f1f5f9;border-top:6px solid var(--accent);box-shadow:0 6px 24px #0f172a14}
+.theme-owner{--accent:#1d4ed8;--tint:#eff6ff}
+.theme-tenant{--accent:#c2410c;--tint:#fff7ed}
+.editor-head{background:var(--tint)}
+.eyebrow,.editor-head h2{color:var(--accent)}
+.party-banner{display:flex;align-items:center;gap:16px;background:var(--accent);color:#fff;border-radius:10px;padding:16px 20px;margin-bottom:20px}
+.party-banner b{width:48px;height:48px;border-radius:50%;background:#fff;color:var(--accent);display:grid;place-items:center;font-size:24px}
+.party-banner h3{margin:0;font-size:20px;letter-spacing:1px}
+.party-banner p{margin:4px 0 0;font-size:13px}
+.field>span{font-size:14px;color:#111827}
+.field input,.field textarea,.field select{font-size:16px;font-weight:600;color:#111827;border:2px solid #cbd5e1;border-radius:8px}
+.field input::placeholder,.field textarea::placeholder{color:#94a3b8;font-weight:400}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--accent);background:var(--tint);box-shadow:0 0 0 3px #0f172a1a}
+.field small,.editor-head p{color:#475569}
+.quick{grid-column:1/-1;justify-self:start}
+.chips{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px;font-weight:700}
+.chips button{border:2px solid var(--accent);color:var(--accent);background:#fff;border-radius:20px;padding:6px 14px;font-weight:700}
+.primary-btn,.primary-btn:hover{background:var(--accent,#1d4ed8);border-color:var(--accent,#1d4ed8);color:#fff}
+@media(max-width:700px){.step small{display:none}.party-banner{padding:12px}.party-banner h3{font-size:16px}}
+.top-actions{flex-wrap:wrap}
+
+/* ---- phone and laptop polish ---- */
+.camera-only{display:none}
+@media(pointer:coarse){.camera-only{display:inline-flex}}
+@media(min-width:1000px){.sidebar{position:sticky;top:0;height:100vh}.editor-footer{position:sticky;bottom:0;background:#fff;z-index:5}}
+@media(min-width:1000px){.editor-card{overflow:visible}}
+@media(max-width:700px){
+.step-list{overflow-x:auto;scrollbar-width:none}
+.step{flex:0 0 76px;font-size:11px}
+.step small{display:block;position:absolute;top:3px;right:6px;margin:0;font-size:9px;padding:0 5px}
+.step{position:relative}
+.topbar .top-actions{width:100%;display:grid;grid-template-columns:repeat(3,1fr)}
+.top-actions .reset-btn{justify-content:center;padding:6px}
+.footer-buttons{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr}
+.history-overlay{padding:0}
+.history-box{border-radius:0;padding:calc(env(safe-area-inset-top) + 12px) 12px calc(env(safe-area-inset-bottom) + 12px)}
+.history-box article nav button{flex:1;min-height:44px}
+}
